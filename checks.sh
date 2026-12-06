@@ -22,6 +22,8 @@ done
 check curl -fsS -o /dev/null http://localhost:6080/vnc.html
 check xdpyinfo -display :1
 check running x11vnc
+# Default VNC_LISTEN=localhost: no 5900 listener beyond loopback, IPv6 included.
+check sh -c '! ss -ltnH "sport = :5900" | grep -vE "127\.0\.0\.1:|\[::1\]:"'
 check running xfwm4
 
 for cmd in claude codex opencode pi agent-browser tailscale chromium google-chrome node gh bun uv; do
