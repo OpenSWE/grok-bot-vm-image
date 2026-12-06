@@ -50,6 +50,12 @@ jobs:
         run: |
           docker run -d --name smoke grok-bot-vm-image:test
           docker exec -i -u cua smoke bash -s < checks.sh
+      - name: VNC_LISTEN with one IPv4 address stays off IPv6
+        run: |
+          docker run -d --name v4only -e VNC_LISTEN=127.0.0.1 grok-bot-vm-image:test
+          for _ in $(seq 1 60); do docker exec v4only ss -ltnH 'sport = :5900' | grep -q 127.0.0.1 && break; sleep 2; done
+          docker exec v4only ss -ltnH 'sport = :5900'
+          ! docker exec v4only ss -ltnH 'sport = :5900' | grep -vE '127\.0\.0\.1:|\[::1\]:'
       - name: Logs on failure
         if: failure()
         run: docker exec smoke sh -c 'tail -n 40 /var/log/supervisor/*.log' || true

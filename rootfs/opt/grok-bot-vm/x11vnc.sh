@@ -8,11 +8,12 @@ until [ -S "/tmp/.X11-unix/X${display#:}" ]; do sleep 0.5; done
 
 opts=(-display "$display" -rfbport 5900
       -shared -forever -noxdamage -norc -skip_lockkeys -sb 0 -quiet)
-# -listen limits IPv4 only; x11vnc still binds IPv6 on every interface.
+# -listen limits IPv4 only: LibVNCServer still binds IPv6 on every interface,
+# and x11vnc's -no6 / -noipv6 do not stop it. Its own -listenv6 does.
 case "${VNC_LISTEN:-localhost}" in
-  localhost) opts+=(-localhost) ;;                     # loopback, IPv4 and IPv6
-  0.0.0.0)   opts+=(-listen 0.0.0.0) ;;                # every interface, both families
-  *)         opts+=(-listen "$VNC_LISTEN" -noipv6) ;;  # that one IPv4 address
+  localhost) opts+=(-localhost) ;;                          # loopback, IPv4 and IPv6
+  0.0.0.0)   opts+=(-listen 0.0.0.0) ;;                     # every interface, both families
+  *)         opts+=(-listen "$VNC_LISTEN" -listenv6 ::1) ;; # that IPv4 address; IPv6 loopback only
 esac
 if [ -n "${VNC_PASSWORD:-}" ]; then
   mkdir -p "$HOME/.vnc"
