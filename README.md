@@ -12,7 +12,7 @@ A container image that looks like the Grok Bot cloud VM. It runs on Apple's
   Python 3, Rust, LibreOffice, ffmpeg, postgresql-client, ripgrep, tmux.
 - The AI coding CLIs: Claude Code, Codex, opencode and pi. Each one talks to a
   [CLIProxyAPI](https://github.com/router-for-me/CLIProxyAPI) gateway at
-  `http://192.168.64.1:8317`, which is the Mac host as Apple `container` sees it.
+  `CLIPROXY_BASE_URL`, which you set at run time.
 - [agent-browser](https://github.com/vercel-labs/agent-browser), which drives the
   image's own Chromium in a visible window.
 - Tailscale, installed but not started.
@@ -29,6 +29,7 @@ Tailscale state.
 ```bash
 container run -d --name grok-bot-vm --memory 4g -p 6080:6080 \
   -e CLIPROXY_API_KEY="$CLIPROXY_API_KEY" \
+  -e CLIPROXY_BASE_URL=http://192.168.64.1:8317 \
   ghcr.io/openswe/grok-bot-vm-image
 open http://localhost:6080/vnc.html
 ```
@@ -43,18 +44,20 @@ claude        # or: codex, opencode, pi
 `--memory 4g` matters: Apple `container` gives 1 GB by default, which is too
 little for the desktop plus Chromium.
 
-`sudo -iu cua` gives a login shell, which loads the gateway key from
+`sudo -iu cua` gives a login shell, which loads the gateway key and URL from
 `~/.cliproxy.env`. A plain `container exec -u cua` keeps the image's
 `HOME=/root`; add `-e HOME=/home/cua` if you use it.
 
-With Docker, use the same flags. On Docker the gateway is not at
-`192.168.64.1`, so see [Gateway](#gateway).
+`192.168.64.1` is the Mac host as Apple `container` sees it, so this URL
+works on the host that runs the gateway. With Docker, use the same flags with
+the gateway's address as Docker sees it.
 
 ### Settings
 
 | Variable | Default | Effect |
 |---|---|---|
 | `CLIPROXY_API_KEY` | none | The gateway key. It is read at run time and is never stored in the image. |
+| `CLIPROXY_BASE_URL` | none | The gateway URL, such as `http://192.168.64.1:8317`. At start, the CLI configs are pointed at it. Without it they keep the placeholder `@CLIPROXY_BASE_URL@` and cannot reach a gateway. |
 | `VNC_LISTEN` | `localhost` | The address x11vnc (port 5900) binds to. `localhost` means only noVNC inside the container can reach it. `0.0.0.0` lets a VNC client such as `vnc://<container-ip>:5900` connect directly. |
 | `VNC_PASSWORD` | none | When set, both x11vnc and noVNC ask for this password. |
 | `CUA_RESOLUTION` | `1920x1200` | The size of the desktop. |
@@ -65,7 +68,9 @@ a password before you publish 6080 beyond your own machine.
 ## Gateway
 
 Each CLI reads the base URL from its own config file in `/home/cua` and the
-key from `CLIPROXY_API_KEY`:
+key from `CLIPROXY_API_KEY`. The image ships the configs with the placeholder
+`@CLIPROXY_BASE_URL@`. At each start, `/opt/grok-bot-vm/cliproxy-url.sh`
+replaces it (or the URL it set before) with `CLIPROXY_BASE_URL`:
 
 | CLI | Config | Default model |
 |---|---|---|
@@ -74,14 +79,16 @@ key from `CLIPROXY_API_KEY`:
 | opencode | `~/.config/opencode/opencode.json` (`{env:CLIPROXY_API_KEY}`) | `deepseek-v4.1-flash` |
 | pi | `~/.pi/agent/models.json` (`$CLIPROXY_API_KEY`) | `deepseek-v4.1-flash` |
 
-All four approve tool calls without asking. To use another gateway address,
-change `192.168.64.1:8317` in those four files.
+All four approve tool calls without asking. Where you cannot pass `-e` (a
+VM, an SSH host), write both variables to `/home/cua/.cliproxy.env` (mode
+0600, owned by `cua`), then run `/opt/grok-bot-vm/cliproxy-url.sh` as `cua`.
+Run it again after you change the URL there.
 
 ## Build and test
 
 ```bash
 container build --arch arm64 --arch amd64 -t grok-bot-vm-image .
-CLIPROXY_API_KEY=... ./smoke-test.sh     # builds, then tests both platforms
+CLIPROXY_API_KEY=... CLIPROXY_BASE_URL=http://192.168.64.1:8317 ./smoke-test.sh   # builds, then tests both platforms
 ```
 
 `smoke-test.sh` starts each platform's image and runs `checks.sh` inside it.
@@ -91,6 +98,7 @@ CLIPROXY_API_KEY=... ./smoke-test.sh     # builds, then tests both platforms
 - every CLI and tool runs;
 - the timezone is Pacific and `tailscaled` is not running;
 - agent-browser can open a page;
+- the CLI configs point at `CLIPROXY_BASE_URL`;
 - one real gateway call each through `claude -p` and `codex exec` works.
 
 CI (`.github/workflows/publish.yml`) builds each platform on a native runner.

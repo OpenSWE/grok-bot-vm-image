@@ -135,7 +135,7 @@ RUN set -eux; \
 COPY rootfs/etc/ /etc/
 COPY rootfs/opt/ /opt/
 COPY --chown=1000:1000 rootfs/home/cua/ /home/cua/
-RUN chmod 755 /opt/grok-bot-vm/x11vnc.sh; \
+RUN chmod 755 /opt/grok-bot-vm/x11vnc.sh /opt/grok-bot-vm/cliproxy-url.sh; \
     printf '\n[include]\nfiles = /etc/supervisor/conf.d/*.conf\n' >> /etc/supervisor/supervisord.conf
 
 EXPOSE 5900 6080

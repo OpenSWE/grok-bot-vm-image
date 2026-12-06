@@ -3,7 +3,7 @@
   "provider": {
     "anthropic": {
       "options": {
-        "baseURL": "http://192.168.64.1:8317/v1",
+        "baseURL": "@CLIPROXY_BASE_URL@/v1",
         "apiKey": "{env:CLIPROXY_API_KEY}"
       },
       "models": {

@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Runs inside a started grok-bot-vm-image container as cua:
 #   <runtime> exec -i -u cua <container> bash -s < checks.sh
-# With CLIPROXY_API_KEY set in the container, it also makes one real call
-# through the gateway with claude and codex.
+# With CLIPROXY_BASE_URL set, it checks the CLI configs point there; with
+# CLIPROXY_API_KEY also set, it makes one real call through the gateway with
+# claude and codex.
 set -u
 export HOME=/home/cua  # the image's HOME is /root; `exec -u cua` keeps it
 cd "$HOME"
@@ -38,6 +39,9 @@ check agent-browser open https://example.com
 check sh -c '[ "$(agent-browser get title)" = "Example Domain" ]'
 agent-browser close >/dev/null 2>&1 || true
 
+if [ -n "${CLIPROXY_BASE_URL:-}" ]; then
+  check sh -c '! grep -l @CLIPROXY_BASE_URL@ .claude/settings.json .codex/config.toml .config/opencode/opencode.json .pi/agent/models.json'
+fi
 if [ -n "${CLIPROXY_API_KEY:-}" ]; then
   check sh -c 'claude -p "Reply with the single word OK." | grep -q OK'
   check sh -c 'codex exec --skip-git-repo-check "Reply with the single word OK." | grep -q OK'

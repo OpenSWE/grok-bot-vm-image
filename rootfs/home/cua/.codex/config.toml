@@ -6,6 +6,6 @@ sandbox_mode = "danger-full-access"
 
 [model_providers.cliproxy]
 name = "CLIProxyAPI"
-base_url = "http://192.168.64.1:8317/v1"
+base_url = "@CLIPROXY_BASE_URL@/v1"
 env_key = "CLIPROXY_API_KEY"
 wire_api = "responses"
