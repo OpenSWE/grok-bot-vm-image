@@ -1,0 +1,67 @@
+{
+  "env": {
+    "ANTHROPIC_BASE_URL": "http://192.168.64.1:8317"
+  },
+  "apiKeyHelper": "printenv CLIPROXY_API_KEY",
+  "model": "claude-opus-5-5",
+  "effortLevel": "high",
+  "permissions": {
+    "defaultMode": "bypassPermissions"
+  },
+  "skipDangerousModePermissionPrompt": true,
+  "modelPicker": {
+    "replaceBuiltInOptions": true,
+    "options": [
+      {
+        "model": "claude-opus-5-5",
+        "label": "Opus 5.5",
+        "description": "through the CLIProxyAPI gateway"
+      },
+      {
+        "model": "claude-sonnet-5-5",
+        "label": "Sonnet 5.5",
+        "description": "through the CLIProxyAPI gateway"
+      },
+      {
+        "model": "claude-haiku-5-5",
+        "label": "Haiku 5.5",
+        "description": "through the CLIProxyAPI gateway"
+      },
+      {
+        "model": "claude-fable-5-2",
+        "label": "Fable 5.2",
+        "description": "through the CLIProxyAPI gateway"
+      },
+      {
+        "model": "gpt-6.2-astra",
+        "label": "GPT-6.2 Astra",
+        "description": "through the CLIProxyAPI gateway"
+      },
+      {
+        "model": "gpt-6.2-sol",
+        "label": "GPT-6.2 Sol",
+        "description": "through the CLIProxyAPI gateway"
+      },
+      {
+        "model": "gpt-6-luna",
+        "label": "GPT-6 Luna",
+        "description": "through the CLIProxyAPI gateway"
+      },
+      {
+        "model": "glm-5.3-flash",
+        "label": "GLM-5.3 Flash",
+        "description": "through the CLIProxyAPI gateway"
+      },
+      {
+        "model": "qwen3.8-flash-next",
+        "label": "Qwen3.8 Flash Next",
+        "description": "through the CLIProxyAPI gateway"
+      },
+      {
+        "model": "deepseek-v4.1-flash",
+        "label": "DeepSeek V4.1 Flash",
+        "description": "through the CLIProxyAPI gateway"
+      }
+    ]
+  }
+}

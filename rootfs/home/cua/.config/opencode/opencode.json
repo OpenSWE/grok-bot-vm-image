@@ -1,0 +1,134 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "provider": {
+    "anthropic": {
+      "options": {
+        "baseURL": "http://192.168.64.1:8317/v1",
+        "apiKey": "{env:CLIPROXY_API_KEY}"
+      },
+      "models": {
+        "gpt-6.2-astra": {
+          "name": "GPT-6.2 Astra",
+          "reasoning": true,
+          "tool_call": true,
+          "attachment": true,
+          "limit": {
+            "context": 272000,
+            "output": 32000
+          },
+          "provider": {
+            "npm": "@ai-sdk/openai"
+          },
+          "variants": {
+            "high": {
+              "reasoningEffort": "high"
+            }
+          }
+        },
+        "gpt-6.2-sol": {
+          "name": "GPT-6.2 Sol",
+          "reasoning": true,
+          "tool_call": true,
+          "attachment": true,
+          "limit": {
+            "context": 272000,
+            "output": 32000
+          },
+          "provider": {
+            "npm": "@ai-sdk/openai"
+          },
+          "variants": {
+            "high": {
+              "reasoningEffort": "high"
+            }
+          }
+        },
+        "gpt-6-luna": {
+          "name": "GPT-6 Luna",
+          "reasoning": true,
+          "tool_call": true,
+          "attachment": true,
+          "limit": {
+            "context": 272000,
+            "output": 32000
+          },
+          "provider": {
+            "npm": "@ai-sdk/openai"
+          },
+          "variants": {
+            "high": {
+              "reasoningEffort": "high"
+            }
+          }
+        },
+        "glm-5.3-flash": {
+          "name": "GLM-5.3 Flash",
+          "reasoning": true,
+          "tool_call": true,
+          "attachment": false,
+          "limit": {
+            "context": 1048576,
+            "output": 32000
+          },
+          "provider": {
+            "npm": "@ai-sdk/openai-compatible"
+          },
+          "variants": {
+            "high": {
+              "reasoningEffort": "high"
+            }
+          }
+        },
+        "qwen3.8-flash-next": {
+          "name": "Qwen3.8 Flash Next",
+          "reasoning": true,
+          "tool_call": true,
+          "attachment": false,
+          "limit": {
+            "context": 262144,
+            "output": 32000
+          },
+          "variants": {
+            "high": {
+              "thinking": {
+                "type": "enabled",
+                "budgetTokens": 16000
+              }
+            }
+          }
+        },
+        "deepseek-v4.1-flash": {
+          "name": "DeepSeek V4.1 Flash",
+          "reasoning": true,
+          "tool_call": true,
+          "attachment": false,
+          "limit": {
+            "context": 1048576,
+            "output": 32000
+          },
+          "provider": {
+            "npm": "@ai-sdk/openai-compatible"
+          },
+          "variants": {
+            "high": {
+              "reasoningEffort": "high"
+            }
+          }
+        }
+      }
+    }
+  },
+  "enabled_providers": [
+    "anthropic"
+  ],
+  "model": "anthropic/deepseek-v4.1-flash",
+  "small_model": "anthropic/claude-haiku-5-5",
+  "agent": {
+    "build": {
+      "variant": "high"
+    },
+    "plan": {
+      "variant": "high"
+    }
+  }
+}

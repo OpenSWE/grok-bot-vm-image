@@ -1,0 +1,11 @@
+model_provider = "cliproxy"
+model = "gpt-6.2-astra"
+model_reasoning_effort = "high"
+approval_policy = "never"
+sandbox_mode = "danger-full-access"
+
+[model_providers.cliproxy]
+name = "CLIProxyAPI"
+base_url = "http://192.168.64.1:8317/v1"
+env_key = "CLIPROXY_API_KEY"
+wire_api = "responses"
