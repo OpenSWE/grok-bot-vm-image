@@ -18,7 +18,7 @@ LABEL org.opencontainers.image.source="https://github.com/OpenSWE/grok-bot-vm-im
 ENV TZ=America/Los_Angeles \
     CUA_RESOLUTION=1920x1200 \
     NODE_USE_SYSTEM_CA=1 \
-    PATH=/usr/local/go/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin \
+    PATH=/home/cua/.local/bin:/usr/local/go/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin \
     AGENT_BROWSER_EXECUTABLE_PATH=/usr/bin/chromium \
     AGENT_BROWSER_HEADED=1
 
@@ -98,15 +98,23 @@ RUN set -eux; \
 # agent-browser drives the base's Chromium (AGENT_BROWSER_EXECUTABLE_PATH), so
 # `agent-browser install` is not run: that Chromium already has its libraries.
 RUN set -eux; \
-    npm install -g @anthropic-ai/claude-code @openai/codex opencode-ai \
-      @earendil-works/pi-coding-agent agent-browser; \
+    npm install -g @openai/codex opencode-ai @earendil-works/pi-coding-agent agent-browser; \
     npm cache clean --force; \
-    claude --version; codex --version; opencode --version; pi --version; agent-browser --version
+    codex --version; opencode --version; pi --version; agent-browser --version
 
 COPY rootfs/etc/ /etc/
 COPY rootfs/opt/ /opt/
 COPY --chown=1000:1000 rootfs/home/cua/ /home/cua/
 RUN chmod 755 /opt/grok-bot-vm/x11vnc.sh /opt/grok-bot-vm/cliproxy-url.sh; \
     printf '\n[include]\nfiles = /etc/supervisor/conf.d/*.conf\n' >> /etc/supervisor/supervisord.conf
+
+# Claude Code's native build, also unpinned. Installed as cua into ~/.local,
+# where it updates itself. It runs after the COPY so that the installer adds its
+# keys to the committed ~/.claude.json instead of being overwritten by it. The
+# installer also writes a userID and machineID; they are removed so that each
+# container makes its own instead of all sharing the build's.
+RUN runuser -u cua -- env HOME=/home/cua bash -c \
+      'set -euo pipefail; curl -fsSL https://claude.ai/install.sh | bash -s latest; claude --version; \
+       jq "del(.userID, .machineID)" ~/.claude.json > ~/.claude.json.tmp; mv ~/.claude.json.tmp ~/.claude.json'
 
 EXPOSE 5900 6080

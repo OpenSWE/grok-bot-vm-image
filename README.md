@@ -11,7 +11,8 @@ A container image that looks like the Grok Bot cloud VM. It runs on Apple's
 - The VM's toolchain: the newest Node LTS, and the latest gh, Go, bun and uv
   (unpinned: each build takes the newest release),
   Python 3, Rust, LibreOffice, ffmpeg, postgresql-client, ripgrep, tmux.
-- The AI coding CLIs: Claude Code, Codex, opencode and pi. Each one talks to a
+- The AI coding CLIs: Claude Code (the native build, in `/home/cua/.local/bin`,
+  which updates itself), Codex, opencode and pi. Each one talks to a
   [CLIProxyAPI](https://github.com/router-for-me/CLIProxyAPI) gateway at
   `CLIPROXY_BASE_URL`, which you set at run time.
 - [agent-browser](https://github.com/vercel-labs/agent-browser), which drives the
