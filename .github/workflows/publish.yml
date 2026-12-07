@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
   schedule:
-    - cron: "17 9 * * 1"  # Mondays: the AI CLIs are unpinned, so a rebuild picks up new versions
+    - cron: "17 9 * * 1"  # Mondays: the toolchain and the AI CLIs are unpinned, so a rebuild picks up new versions
   workflow_dispatch:
 
 permissions:

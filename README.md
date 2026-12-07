@@ -8,7 +8,8 @@ A container image that looks like the Grok Bot cloud VM. It runs on Apple's
   or with any VNC client.
 - Chromium 156, which also answers to `google-chrome`, `google-chrome-stable`
   and `chromium-browser`.
-- The VM's toolchain: Node 24, gh, Go, bun and uv (pinned, checksum-verified),
+- The VM's toolchain: the newest Node LTS, and the latest gh, Go, bun and uv
+  (unpinned: each build takes the newest release),
   Python 3, Rust, LibreOffice, ffmpeg, postgresql-client, ripgrep, tmux.
 - The AI coding CLIs: Claude Code, Codex, opencode and pi. Each one talks to a
   [CLIProxyAPI](https://github.com/router-for-me/CLIProxyAPI) gateway at
@@ -91,6 +92,9 @@ container build --arch arm64 --arch amd64 -t grok-bot-vm-image .
 CLIPROXY_API_KEY=... CLIPROXY_BASE_URL=http://192.168.64.1:8317 ./smoke-test.sh   # builds, then tests both platforms
 ```
 
+A local rebuild reuses the cached toolchain layer. Add `--no-cache` to pick up
+new Node, gh, Go, bun and uv releases.
+
 `smoke-test.sh` starts each platform's image and runs `checks.sh` inside it.
 `checks.sh` checks that:
 
@@ -105,7 +109,7 @@ CI (`.github/workflows/publish.yml`) builds each platform on a native runner.
 It runs `checks.sh` without a key, so it skips the gateway calls. Then it
 pushes `ghcr.io/openswe/grok-bot-vm-image` with three tags: `latest`,
 `YYYYMMDD` and `sha-<commit>`. It runs on each push to `main`, every Monday
-(the CLIs are unpinned, so each build picks up new versions), and by hand.
+(the toolchain and the CLIs are unpinned, so each build picks up new versions), and by hand.
 
 ## Layout
 

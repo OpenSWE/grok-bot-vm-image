@@ -22,13 +22,6 @@ ENV TZ=America/Los_Angeles \
     AGENT_BROWSER_EXECUTABLE_PATH=/usr/bin/chromium \
     AGENT_BROWSER_HEADED=1
 
-# Toolchain versions from the cloud VM (2026-12-06 inventory).
-ENV NODE_VERSION=24.22.1 \
-    GH_VERSION=2.103.0 \
-    GO_VERSION=1.27.3 \
-    BUN_VERSION=1.4.4 \
-    UV_VERSION=0.13.9
-
 # The VM's packages that the base lacks. Left out on purpose: pulseaudio (the
 # base runs PipeWire with pipewire-pulse), and picom, plank and hsetroot (the
 # base runs a full XFCE session instead of the VM's bare xfwm4 + panel).
@@ -63,64 +56,42 @@ RUN for n in google-chrome google-chrome-stable chromium-browser; do \
       ln -sf /usr/bin/chromium "/usr/local/bin/$n"; \
     done
 
-# Official Node, gh, Go, bun and uv binaries, selected by TARGETARCH.
-# Checksums verified against upstream SHA256 files (2026-12-06).
+# Official Node, gh, Go, bun and uv binaries, selected by TARGETARCH. Unpinned
+# on purpose: each build takes the newest Node LTS and the latest stable gh, Go,
+# bun and uv. github.com's releases/latest redirect needs no API token.
 RUN set -eux; \
     case "${TARGETARCH}" in \
-      amd64) \
-        node_arch=x64; \
-        bun_arch=x64; \
-        uv_arch=x86_64-unknown-linux-gnu; \
-        node_sha=6c172a9ab6718f7b801fb5a7bd486af2ee5e32758086a04b84fcce2aa77095e6; \
-        gh_sha=fdd768eb70f6409f80fcfa9f3a1c0adf0fc98d827ab3ce0bed2ac22762c5d786; \
-        go_sha=65efbc80fdc1fa2cd2631cad5b481777a68e8725f34e89f50fc6ac714e379b40; \
-        bun_sha=bf8ccbfb2b0b80159e0f9a6d15c55317add8077534dbc6130a3edb52fccb395c; \
-        uv_sha=a7fbaff2b9a271d85c1bdb540941090fd1ce011797b4abeb48e4dcd39c2471d5; \
-        ;; \
-      arm64) \
-        node_arch=arm64; \
-        bun_arch=aarch64; \
-        uv_arch=aarch64-unknown-linux-gnu; \
-        node_sha=dbabf7a1cbf947e6059ffad2c27b80041db97dea1e553b62afdee7f13fca336e; \
-        gh_sha=7f322df34e624d14f5ec0c4acb121fd6dfa14392fdbbd1066aa8e0a05ac3721e; \
-        go_sha=a06e99309dbcbdca1a8ccd2282c3ee146e55930886e26b4f1193269587165f49; \
-        bun_sha=baa6bb36f51d6e58561e02bbea825038a9df454f673d6d776e8bbf86f8c7850e; \
-        uv_sha=0797542018e541a9288855df555c8077eed06f7a47d206362030480e8ecc9f3d; \
-        ;; \
+      amd64) node_arch=x64; bun_arch=x64; uv_arch=x86_64-unknown-linux-gnu ;; \
+      arm64) node_arch=arm64; bun_arch=aarch64; uv_arch=aarch64-unknown-linux-gnu ;; \
       *) echo "unsupported TARGETARCH=${TARGETARCH} (use amd64 or arm64)" >&2; exit 1 ;; \
     esac; \
+    node_v="$(curl -fsSL https://nodejs.org/dist/index.json | jq -r '[.[] | select(.lts)][0].version')"; \
+    go_v="$(curl -fsSL 'https://go.dev/dl/?mode=json' | jq -r '.[0].version')"; \
+    gh_v="$(curl -fsSLI -o /dev/null -w '%{url_effective}' https://github.com/cli/cli/releases/latest)"; gh_v="${gh_v##*/v}"; \
+    bun_v="$(curl -fsSLI -o /dev/null -w '%{url_effective}' https://github.com/oven-sh/bun/releases/latest)"; bun_v="${bun_v##*/}"; \
+    uv_v="$(curl -fsSLI -o /dev/null -w '%{url_effective}' https://github.com/astral-sh/uv/releases/latest)"; uv_v="${uv_v##*/}"; \
     tmp="$(mktemp -d)"; \
     cd "$tmp"; \
-    curl -fsSL "https://nodejs.org/dist/v${NODE_VERSION}/node-v${NODE_VERSION}-linux-${node_arch}.tar.xz" \
-      -o node.tar.xz; \
-    echo "${node_sha}  node.tar.xz" | sha256sum -c -; \
+    curl -fsSL "https://nodejs.org/dist/${node_v:?}/node-${node_v}-linux-${node_arch}.tar.xz" -o node.tar.xz; \
     tar -C /usr/local --strip-components=1 --exclude=CHANGELOG.md --exclude=LICENSE --exclude=README.md \
       -xJf node.tar.xz; \
-    curl -fsSL "https://github.com/cli/cli/releases/download/v${GH_VERSION}/gh_${GH_VERSION}_linux_${TARGETARCH}.tar.gz" \
-      -o gh.tar.gz; \
-    echo "${gh_sha}  gh.tar.gz" | sha256sum -c -; \
+    curl -fsSL "https://github.com/cli/cli/releases/download/v${gh_v:?}/gh_${gh_v}_linux_${TARGETARCH}.tar.gz" -o gh.tar.gz; \
     tar -xzf gh.tar.gz; \
-    install -m 0755 "gh_${GH_VERSION}_linux_${TARGETARCH}/bin/gh" /usr/local/bin/gh; \
-    curl -fsSL "https://go.dev/dl/go${GO_VERSION}.linux-${TARGETARCH}.tar.gz" \
-      -o go.tar.gz; \
-    echo "${go_sha}  go.tar.gz" | sha256sum -c -; \
+    install -m 0755 "gh_${gh_v}_linux_${TARGETARCH}/bin/gh" /usr/local/bin/gh; \
+    curl -fsSL "https://go.dev/dl/${go_v:?}.linux-${TARGETARCH}.tar.gz" -o go.tar.gz; \
     rm -rf /usr/local/go; \
     tar -C /usr/local -xzf go.tar.gz; \
-    curl -fsSL "https://github.com/oven-sh/bun/releases/download/bun-v${BUN_VERSION}/bun-linux-${bun_arch}.zip" \
-      -o bun.zip; \
-    echo "${bun_sha}  bun.zip" | sha256sum -c -; \
+    curl -fsSL "https://github.com/oven-sh/bun/releases/download/${bun_v:?}/bun-linux-${bun_arch}.zip" -o bun.zip; \
     unzip -q bun.zip; \
     install -m 0755 "bun-linux-${bun_arch}/bun" /usr/local/bin/bun; \
     ln -sf bun /usr/local/bin/bunx; \
-    curl -fsSL "https://github.com/astral-sh/uv/releases/download/${UV_VERSION}/uv-${uv_arch}.tar.gz" \
-      -o uv.tar.gz; \
-    echo "${uv_sha}  uv.tar.gz" | sha256sum -c -; \
+    curl -fsSL "https://github.com/astral-sh/uv/releases/download/${uv_v:?}/uv-${uv_arch}.tar.gz" -o uv.tar.gz; \
     tar -xzf uv.tar.gz; \
     install -m 0755 "uv-${uv_arch}/uv" /usr/local/bin/uv; \
     if [ -f "uv-${uv_arch}/uvx" ]; then install -m 0755 "uv-${uv_arch}/uvx" /usr/local/bin/uvx; fi; \
     cd /; \
     rm -rf "$tmp"; \
-    corepack enable; \
+    npm install -g corepack; corepack enable; \
     node --version; npm --version; gh --version; go version; bun --version; uv --version
 
 # Unpinned on purpose: these ship weekly, and each build should get the latest.
