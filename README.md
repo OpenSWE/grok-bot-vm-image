@@ -77,7 +77,7 @@ replaces it (or the URL it set before) with `CLIPROXY_BASE_URL`:
 | CLI | Config | Default model |
 |---|---|---|
 | Claude Code | `~/.claude/settings.json` (`ANTHROPIC_BASE_URL`, `apiKeyHelper`) | `claude-opus-5-5` |
-| Codex | `~/.codex/config.toml` (`model_providers.cliproxy`, `env_key`) | `gpt-6.2-astra` |
+| Codex | `~/.codex/config.toml` (`model_providers.cliproxy`, `env_key`) | `gpt-6.3-astra` |
 | opencode | `~/.config/opencode/opencode.json` (`{env:CLIPROXY_API_KEY}`) | `deepseek-v4.1-flash` |
 | pi | `~/.pi/agent/models.json` (`$CLIPROXY_API_KEY`) | `deepseek-v4.1-flash` |
 

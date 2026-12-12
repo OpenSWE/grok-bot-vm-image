@@ -50,8 +50,8 @@
           "maxTokens": 32000
         },
         {
-          "id": "gpt-6.2-astra",
-          "name": "GPT-6.2 Astra",
+          "id": "gpt-6.3-astra",
+          "name": "GPT-6.3 Astra",
           "api": "openai-responses",
           "baseUrl": "@CLIPROXY_BASE_URL@/v1",
           "reasoning": true,
